@@ -4,8 +4,28 @@ import type { TileItem } from "../types"; // optional if you define types
 
 const COLS = 6;
 
+/** Size of a freshly added tile (in grid cells). */
+export const DEFAULT_TILE_SIZE = { w: 2, h: 2 };
+
 export function labelToName(label: string): string {
   return label.replace(/\s+/g, "_");
+}
+
+/**
+ * Name of a dashboard being saved: an existing dashboard keeps its name (URLs and data apps
+ * reference it), a new one is derived from its label.
+ */
+export function resolveDashboardName(originalName: string | undefined, label: string): string {
+  return originalName ? originalName : labelToName(label);
+}
+
+/** True when saving would collide with another dashboard (the dashboard's own name is allowed). */
+export function isDashboardNameTaken(
+  name: string,
+  originalName: string | undefined,
+  nameExists: (name: string) => boolean
+): boolean {
+  return name !== originalName && nameExists(name);
 }
 
 export function generateId(): string {
@@ -19,8 +39,8 @@ export function randomInRange(min: number, max: number): number {
 export function createNewTile(editMode: boolean, existingItems: any[]): any {
   let newItem = {
     [COLS]: gridHelp.item({
-      w: Math.round(randomInRange(1, 4)),
-      h: Math.round(randomInRange(1, 4)),
+      w: DEFAULT_TILE_SIZE.w,
+      h: DEFAULT_TILE_SIZE.h,
       x: 0,
       y: 0,
       fixed: !editMode,
@@ -201,4 +221,18 @@ export function getExportableDashboardState(
     ...state,
     tiles,
   };
+}
+
+/**
+ * Stable string of what a dashboard save would store (edit-only grid flags removed),
+ * used to tell whether there are unsaved changes.
+ */
+export function dashboardFingerprint(state: { label?: string; description?: string; theme?: string; tiles?: any[] }, cols: number): string {
+  const editOnly = ['fixed', 'resizable', 'draggable', 'customDragger', 'customResizer'];
+  const tiles = (state.tiles ?? []).map((t) => {
+    const { [cols]: layout, ...rest } = t;
+    const cleanLayout = Object.fromEntries(Object.entries(layout ?? {}).filter(([k]) => !editOnly.includes(k)));
+    return { ...rest, layout: cleanLayout };
+  });
+  return JSON.stringify({ label: state.label ?? '', description: state.description ?? '', theme: state.theme || 'default', tiles });
 }

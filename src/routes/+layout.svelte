@@ -1,67 +1,85 @@
 <script lang="ts">
 	import "../app.css";
-	// import * as Sidebar from "$lib/components/ui/sidebar/index.js";
-	// import AppSidebar from "$custom_ui/app_sidebar.svelte";
 	import SiteHeader from "$custom_ui/app_header.svelte";
 	import { ModeWatcher } from "mode-watcher";
 	import { onMount } from "svelte";
-	import { loadData } from "$lib/zelij_utils/duckdb";
-	import { DoubleBounce } from "svelte-loading-spinners";
-	import {
-		initializeAppStores,
-		dataLoaded,
-		updateDataSourcesWithColumnTypes,
-	} from "$lib/zelij_utils/stores";
+	import { initializeAppStores, dataLoaded } from "$lib/zelij_utils/stores";
 	import { loadConfig } from "$lib/zelij_utils/zelij_config";
-	import { Toaster, toast } from "svelte-sonner";
-	import { Label } from "$lib/components/ui/label/index.js";
+	import { Toaster } from "svelte-sonner";
+	import { Button } from "$lib/components/ui/button/index.js";
+	import { Skeleton } from "$lib/components/ui/skeleton/index.js";
+	import { base } from "$app/paths";
+	import Breadcrumbs from "$custom_ui/breadcrumbs.svelte";
 
 	let { children } = $props();
 	let appReady = $state(false);
 	let error: Error | null = $state(null);
 
-	onMount(async () => {
+	/**
+	 * Loads the configuration and fills the stores. Data sources are NOT loaded here:
+	 * each one is loaded on demand (and in parallel) by the tiles/pages that need it.
+	 */
+	async function initialize() {
+		error = null;
 		try {
 			await loadConfig();
 			initializeAppStores();
+			dataLoaded.set(true); // stores are ready (config + persisted assets)
 			appReady = true;
-			toast.loading("Loading data...");
-			await loadData();
-			console.log("Successfully ingested data");
-			await updateDataSourcesWithColumnTypes();
-			dataLoaded.set(true);
-			toast.success("Data is ready for analysis");
 		} catch (e) {
 			error = e as Error;
-			console.error("Initialization failed:", e); // Use a more general error message for the whole block
-			toast.error("Failed to initialize application data"); // General error toast
+			console.error("Initialization failed:", e);
 		}
-	});
+	}
+
+	onMount(initialize);
 </script>
 
-<Toaster />
-{#if !appReady && !error}
-	<!-- loading screen -->
-	<div
-		class="flex flex-col items-center justify-center h-screen w-screen space-y-3 bg-gray-500"
-	>
-		<Label class="text-sky-200">App is Loading...</Label>
-		<DoubleBounce size="60" color="#FF3E00" />
-	</div>
-{:else if error}
-	<div class="p-4 text-red-600 font-semibold">
-		Something went wrong: {error.message}
-	</div>
-{:else}
-	
-	<ModeWatcher />
-	<div class="min-h-screen flex flex-col">
+<Toaster position="top-center" />
+<ModeWatcher />
+<div class="min-h-screen flex flex-col">
+	{#if appReady}
 		<SiteHeader />
-
+		<Breadcrumbs />
 		<main class="grow flex flex-col overflow-hidden">
 			<div class="w-full h-full" id="page">
 				{@render children?.()}
 			</div>
 		</main>
-	</div>
-{/if}
+	{:else if error}
+		<div class="brand-lattice flex grow flex-col items-center justify-center gap-4 p-8 text-center" role="alert">
+			<img src="{base}/zelij_logo.svg" alt="" class="size-16" />
+			<h1 class="brand-wordmark text-3xl">Zelij couldn't start</h1>
+			<p class="text-muted-foreground max-w-xl text-sm">{error.message}</p>
+			<Button onclick={initialize}>Try again</Button>
+		</div>
+	{:else}
+		<!-- app shell skeleton while the configuration loads -->
+		<div class="border-border/40 flex h-14 items-center gap-4 border-b px-4" aria-busy="true">
+			<img src="{base}/zelij_logo.svg" alt="" class="boot-logo size-8" />
+			<span class="brand-wordmark text-xl">Zelij</span>
+			<Skeleton class="h-4 w-24" />
+		</div>
+		<div class="space-y-6 p-6" aria-label="Loading">
+			<Skeleton class="h-8 w-64" />
+			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+				{#each [0, 1, 2] as i (i)}
+					<Skeleton class="h-32 rounded-xl" />
+				{/each}
+			</div>
+		</div>
+	{/if}
+</div>
+
+<style>
+	.boot-logo {
+		animation: boot-pulse 1.4s ease-in-out infinite;
+	}
+	@keyframes boot-pulse {
+		0%, 100% { opacity: 0.55; transform: scale(0.94); }
+		50% { opacity: 1; transform: scale(1); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.boot-logo { animation: none; }
+	}
+</style>

@@ -1,0 +1,73 @@
+dashboards:
+- name: Executive_summary
+  label: "Executive summary"
+  description: "Sales at a glance: KPIs, trend and breakdowns"
+  tiles:
+    - "6": { x: 0, y: 0, w: 6, h: 1, min: { w: 1, h: 1 }, max: {} }
+      id: _text_intro
+      chart:
+        type: text
+        configuration:
+          content: |
+            # At a glance
+            Sales and orders at a glance. **Click** a bar to cross-filter every chart, **right-click** a data point to add a note, and open the **Notebook** to organise what you find.
+    - "6": { x: 0, y: 1, w: 2, h: 2, min: { w: 1, h: 1 }, max: {} }
+      id: _kpi_sales
+      chart:
+        type: kpi
+        configuration:
+          dataset: superstores_orders
+          label: Total sales
+          metric: { column: Sales, aggregation: sum }
+          number_format: { type: currency, currency: "$", decimals: 0 }
+          trend: { dimension: Order Date, grain: month }
+    - "6": { x: 2, y: 1, w: 2, h: 2, min: { w: 1, h: 1 }, max: {} }
+      id: _kpi_orders
+      chart:
+        type: kpi
+        configuration:
+          dataset: superstores_orders
+          label: Orders
+          metric: { column: Order ID, aggregation: count }
+          number_format: { type: integer }
+          trend: { dimension: Order Date, grain: month }
+    - "6": { x: 4, y: 1, w: 2, h: 2, min: { w: 1, h: 1 }, max: {} }
+      id: _kpi_avg
+      chart:
+        type: kpi
+        configuration:
+          dataset: superstores_orders
+          label: Average line value
+          metric: { column: Sales, aggregation: avg }
+          number_format: { type: currency, currency: "$", decimals: 2 }
+          trend: { dimension: Order Date, grain: month }
+    - "6": { x: 0, y: 3, w: 4, h: 3, min: { w: 1, h: 1 }, max: {} }
+      id: _area_sales
+      chart:
+        type: ui
+        configuration:
+          dataset: superstores_orders
+          dimensions: { main: Order Date }
+          metrics: { main: { column: Sales, aggregation: sum } }
+          order_by: { column: Order Date, type: asc }
+          series:
+            - column: sum_Sales
+              type: area
+              number_format: { type: currency, currency: "$", decimals: 0 }
+          stacked_series: false
+          properties: { label: Sales over time, description: "Daily sales, drag the slider to zoom" }
+    - "6": { x: 4, y: 3, w: 2, h: 3, min: { w: 1, h: 1 }, max: {} }
+      id: _bar_category
+      chart:
+        type: ui
+        configuration:
+          dataset: superstores_orders
+          dimensions: { main: Category }
+          metrics: { main: { column: Sales, aggregation: sum } }
+          order_by: { column: sum_Sales, type: desc }
+          series:
+            - column: sum_Sales
+              type: bar
+              number_format: { type: currency, currency: "$", decimals: 0 }
+          stacked_series: false
+          properties: { label: Sales per category, description: "" }

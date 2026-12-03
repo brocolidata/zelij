@@ -5,55 +5,44 @@ import mvp_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?ur
 import duckdb_wasm_eh from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
 import eh_worker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
 
-import { getDataSources } from './zelij_config';
+import { debug } from './log.js';
 import type { AsyncDuckDB } from '@duckdb/duckdb-wasm';
 
-let db: AsyncDuckDB | null = null;
+let dbPromise: Promise<AsyncDuckDB> | null = null;
 
-const instantiateDuckDb = (() => {
-    let dbPromise: Promise<AsyncDuckDB> | null = null;
+/**
+ * Single shared DuckDB instance. The promise is created synchronously so concurrent callers
+ * share one worker, and it is cleared on failure so a later call can retry.
+ */
+function instantiateDuckDb(): Promise<AsyncDuckDB> {
+    if (dbPromise) return dbPromise;
 
-    return async () => {
-        if (db) return db;
-        if (dbPromise) return dbPromise;
-
+    dbPromise = (async () => {
         const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
-            mvp: {
-                mainModule: duckdb_wasm,
-                mainWorker: mvp_worker,
-            },
-            eh: {
-                mainModule: duckdb_wasm_eh,
-                mainWorker: eh_worker,
-            },
+            mvp: { mainModule: duckdb_wasm, mainWorker: mvp_worker },
+            eh: { mainModule: duckdb_wasm_eh, mainWorker: eh_worker },
         };
-
         const bundle = await duckdb.selectBundle(MANUAL_BUNDLES);
-        const logger = new duckdb.ConsoleLogger();
         const worker = new Worker(bundle.mainWorker!);
+        const instance = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
+        await instance.instantiate(bundle.mainModule, bundle.pthreadWorker);
+        return instance;
+    })();
 
-        dbPromise = new Promise(async (resolve, reject) => {
-            try {
-                db = new duckdb.AsyncDuckDB(logger, worker);
-                await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-                resolve(db);
-            } catch (err) {
-                reject(err);
-            }
-        });
-
-        return dbPromise;
-    };
-})();
+    dbPromise.catch(() => {
+        dbPromise = null;
+    });
+    return dbPromise;
+}
 
 export async function queryData(tableName) {
     try {
-        console.log(`Querying ${tableName}...`);
+        debug(`Querying ${tableName}...`);
         const db = await instantiateDuckDb();
         const conn = await db.connect();
         const results = await conn.query(`SELECT * FROM ${tableName}`);
         await conn.close();
-        console.log('Logging results', results);
+        debug('Logging results', results);
         return results;
     } catch (error) {
         console.error(`Error querying ${tableName}:`, error);
@@ -63,12 +52,12 @@ export async function queryData(tableName) {
 
 export async function getDataByQuery(query) {
     try {
-        console.log('Running the following query:', query);
+        debug('Running the following query:', query);
         const db = await instantiateDuckDb();
         const conn = await db.connect();
         const results = await conn.query(query);
         await conn.close();
-        console.log('Logging results', results);
+        debug('Logging results', results);
         return results;
     } catch (error) {
         console.error('Error when running query:', error);
@@ -76,17 +65,17 @@ export async function getDataByQuery(query) {
     }
 }
 
-async function createTable(data_source) {
+export async function createTable(data_source) {
     try {
         const tableName = data_source.name;
         const filePath = `data/${data_source.path}`;
-        console.log(`Loading ${tableName} from ${filePath}`);
+        debug(`Loading ${tableName} from ${filePath}`);
         const db = await instantiateDuckDb();
         await db.registerFileURL(`${tableName}.parquet`, `${base}/${filePath}`, 4, false);
         const conn = await db.connect();
-        await conn.query(`CREATE TABLE ${tableName} AS SELECT * FROM parquet_scan('${tableName}.parquet')`);
+        await conn.query(`CREATE OR REPLACE TABLE ${tableName} AS SELECT * FROM parquet_scan('${tableName}.parquet')`);
         await conn.close();
-        console.log(`Successfully loaded ${tableName}`);
+        debug(`Successfully loaded ${tableName}`);
     } catch (error) {
         console.error(`Error loading table ${data_source.name}:`, error);
         throw error;
@@ -96,54 +85,16 @@ async function createTable(data_source) {
 export async function uploadParquetToTable(parquetFile, tableName) {
     try {
         
-        console.log(`Loading ${tableName} uploaded by user`);
+        debug(`Loading ${tableName} uploaded by user`);
         const db = await instantiateDuckDb();
         await db.registerFileHandle(parquetFile.name, parquetFile, duckdb.DuckDBDataProtocol.BROWSER_FILEREADER, true);
         const conn = await db.connect();
-        await conn.query(`CREATE TABLE ${tableName} AS SELECT * FROM parquet_scan('${parquetFile.name}')`);
+        await conn.query(`CREATE OR REPLACE TABLE ${tableName} AS SELECT * FROM parquet_scan('${parquetFile.name}')`);
         await conn.close();
-        console.log(`Successfully loaded ${tableName}`);
+        debug(`Successfully loaded ${tableName}`);
     } catch (error) {
         console.error(`Error loading table ${tableName}:`, error);
         throw error;
-    }
-}
-
-export async function loadData() {
-    const data_sources = getDataSources();
-    try {
-        for (const data_source of data_sources) {
-            await createTable(data_source);
-        }
-        console.log("All data_sources loaded successfully.");
-    } catch (error) {
-        console.error("Error loading data_sources:", error);
-        throw error;
-    }
-}
-
-export function initializeApp() {
-    return new Promise((resolve, reject) => {
-        loadData()
-            .then(() => {
-                console.log("Data loading completed.");
-                resolve();
-            })
-            .catch((error) => {
-                console.error("Data loading failed:", error);
-                reject(error);
-            });
-    });
-}
-
-export async function loadDataSync() {
-    try {
-        await initializeApp();
-        console.log("App is ready for user interaction.");
-        return true;
-        // Initialize UI or other components here.
-    } catch (error) {
-        console.error("Failed to initialize app:", error);
     }
 }
 

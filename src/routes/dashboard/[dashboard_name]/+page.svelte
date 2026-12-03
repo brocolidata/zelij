@@ -3,11 +3,11 @@
     import DisplayDashboard from "$custom_ui/pages/display_dashboard.svelte";
     import { base } from '$app/paths';
 
-    let dashboardName = page.params.dashboard_name;
-    let editURL = `${base}/dashboard/${dashboardName}/edit`
+    let dashboardName = $derived(page.params.dashboard_name);
+    let editURL = $derived(`${base}/dashboard/${dashboardName}/edit`);
 </script>
 
-<DisplayDashboard
-    {dashboardName}
-    {editURL}
-/>
+<!-- re-create the dashboard when navigating between dashboards -->
+{#key dashboardName}
+    <DisplayDashboard {dashboardName} {editURL} />
+{/key}

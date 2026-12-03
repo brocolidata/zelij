@@ -3,6 +3,7 @@ data_apps:
   label: Superstores data app
   description: A data app for test purposes
   dashboards:
+  - Executive_summary
   - Overview_of_Orders
   - Segment_analysis
     

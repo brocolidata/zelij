@@ -6,14 +6,13 @@ export async function loadConfig() {
   if (config) return; // prevent double-fetch
   try {
     const JSONURL = `${base}/config/zelij_configuration.json`;
-    console.log('Fetching from ', JSONURL);
     const response = await fetch(JSONURL);
-    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    if (!response.ok) throw new Error(`Could not load configuration (HTTP ${response.status})`);
     config = await response.json();
-    console.log('Successfully fetched JSON configuration');
   } catch (error) {
+    config = null; // not cached: a retry will fetch again
     console.error("Could not fetch configuration:", error);
-    config = {}; // fall back to empty object
+    throw error;
   }
 }
 
@@ -23,7 +22,7 @@ export function getConfig() {
 
 
 export function getDataSources() {
-  const dataSources = config.data_sources.map(source => ({
+  const dataSources = (config?.data_sources ?? []).map(source => ({
     ...source,
     definition_source: 'configuration file'
   }));
@@ -36,7 +35,7 @@ export function getDataSourceByName(data_source_name) {
 
 
 export function getDashboards() {
-  const dashboards = config.dashboards.map(dashboard => ({
+  const dashboards = (config?.dashboards ?? []).map(dashboard => ({
     ...dashboard,
     definition_source: 'configuration file'
   }));
@@ -65,7 +64,7 @@ export function getVisualisationByName(visualisation_name) {
 }
 
 export function getDataApps() {
-  const dataApps = config.data_apps.map(data_app => ({
+  const dataApps = (config?.data_apps ?? []).map(data_app => ({
     ...data_app,
     definition_source: 'configuration file'
   }));

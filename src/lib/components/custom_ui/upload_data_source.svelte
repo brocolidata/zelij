@@ -6,6 +6,8 @@
     import { uploadParquetToTable } from "$lib/zelij_utils/duckdb";
     import { createDataSource } from "$lib/zelij_utils/stores"
     import { labelToName } from "$lib/zelij_utils/grid_utils";
+    import { markSourceReady } from "$lib/zelij_utils/data_loading";
+    import { toast } from "svelte-sonner";
 
     let { uploadDataSourceDialogIsOpen } = $props();
 
@@ -43,11 +45,18 @@
             alert("Please select a .parquet file before saving");
             return;
         }
-        // process your file here (DuckDB WASM, etc.)
-        console.log("File ready:", file);
-        await uploadParquetToTable(file, fileName);
-        await createDataSource(file, fileName, fileLabel);
-        uploadDataSourceDialogIsOpen = false;
+        try {
+            await uploadParquetToTable(file, fileName);
+            markSourceReady(fileName);
+            await createDataSource(file, fileName, fileLabel);
+            toast.success(`"${fileLabel}" uploaded`, {
+                description: "Uploaded files stay available until you reload the page.",
+            });
+            uploadDataSourceDialogIsOpen = false;
+        } catch (e) {
+            console.error(e);
+            toast.error("Could not read this parquet file", { description: e?.message });
+        }
     }
 </script>
 
@@ -56,7 +65,7 @@
         <Dialog.Header>
             <Dialog.Title>Upload data source</Dialog.Title>
             <Dialog.Description>
-                Upload a data source in .parquet format
+                Upload a data source in .parquet format. It stays available until you reload the page.
             </Dialog.Description>
         </Dialog.Header>
 
@@ -70,7 +79,7 @@
 
             <!-- Drag and Drop Zone -->
             <div
-                class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-gray-400 transition-colors"
+                class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-border transition-colors"
                 ondrop={handleDrop}
                 ondragover={handleDragOver}
                 onclick={() => document.getElementById("fileInput").click()}
@@ -83,9 +92,9 @@
                     onchange={handleFileSelect}
                 />
                 {#if file}
-                    <p class="text-sm text-gray-700">Selected: {file.name}</p>
+                    <p class="text-sm text-foreground">Selected: {file.name}</p>
                 {:else}
-                    <p class="text-sm text-gray-500">
+                    <p class="text-sm text-muted-foreground">
                         Drag & drop your .parquet file here, or click to select
                     </p>
                 {/if}

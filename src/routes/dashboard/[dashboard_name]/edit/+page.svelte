@@ -3,14 +3,16 @@
     import EditDashboard from "$custom_ui/pages/edit_dashboard.svelte";
     import { updateDashboard } from "$lib/zelij_utils/stores";
 
-    let dashboardName = page.params.dashboard_name;
+    let dashboardName = $derived(page.params.dashboard_name);
 
     function saveDashboard(dashboardState) {
         updateDashboard(dashboardName, dashboardState);
     }
 </script>
 
-<EditDashboard 
-    {dashboardName}
-    onSave={(dashboardState) => {saveDashboard(dashboardState)}}
-/>
+{#key dashboardName}
+    <EditDashboard
+        {dashboardName}
+        onSave={(dashboardState) => saveDashboard(dashboardState)}
+    />
+{/key}

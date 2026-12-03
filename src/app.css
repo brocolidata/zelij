@@ -1,79 +1,103 @@
 @import "tailwindcss";
 
 @import "tw-animate-css";
+@import "@fontsource-variable/josefin-sans/index.css";
+@import "@fontsource/crimson-pro/latin-400.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Zelij brand: the zellij tile star. Royal blue tiles with a green heart, black and near-white neutrals.
+ * Source of truth: zelij_banner.svg (#1642A9 blue, #34A851 / #5EBA45 greens, #F5F5F5).
+ * Use the semantic tokens (--primary, --accent, --muted…) in components, not raw colours.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(0.98 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --brand-blue: #1642a9;
+  --brand-blue-bright: #4f83f0; /* blue readable on dark backgrounds */
+  --brand-green: #34a851;
+  --brand-green-light: #5eba45;
+  --brand-ink: #070a10; /* the banner's black, a touch cool */
+  --brand-paper: #f5f5f5;
+
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #0b1220;
+  --card: #f7f9fd;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: var(--brand-blue);
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in oklab, var(--brand-blue) 6%, white);
+  --secondary-foreground: var(--brand-blue);
+  --muted: #eef2f9;
+  --muted-foreground: #5a6679;
+  --accent: color-mix(in oklab, var(--brand-blue) 10%, white);
+  --accent-foreground: var(--brand-blue);
+  --success: var(--brand-green);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: #dfe5f0;
+  --input: #dfe5f0;
+  --ring: color-mix(in oklab, var(--brand-blue) 55%, white);
+  --chart-1: var(--brand-blue);
+  --chart-2: var(--brand-green);
+  --chart-3: #4f83f0;
+  --chart-4: var(--brand-green-light);
+  --chart-5: #0f2a6e;
+  --sidebar: #f7f9fd;
+  --sidebar-foreground: #0b1220;
+  --sidebar-primary: var(--brand-blue);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: color-mix(in oklab, var(--brand-blue) 10%, white);
+  --sidebar-accent-foreground: var(--brand-blue);
+  --sidebar-border: #dfe5f0;
+  --sidebar-ring: color-mix(in oklab, var(--brand-blue) 55%, white);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: var(--brand-ink);
+  --foreground: var(--brand-paper);
+  --card: #0e131c;
+  --card-foreground: var(--brand-paper);
+  --popover: #0e131c;
+  --popover-foreground: var(--brand-paper);
+  --primary: var(--brand-blue-bright);
+  --primary-foreground: #ffffff;
+  --secondary: #151c2a;
+  --secondary-foreground: #dbe5fb;
+  --muted: #151c2a;
+  --muted-foreground: #9aa6bb;
+  --accent: color-mix(in oklab, var(--brand-blue-bright) 20%, var(--brand-ink));
+  --accent-foreground: #dbe5fb;
+  --success: var(--brand-green-light);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 11%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --ring: color-mix(in oklab, var(--brand-blue-bright) 70%, black);
+  --chart-1: var(--brand-blue-bright);
+  --chart-2: var(--brand-green-light);
+  --chart-3: #7ba2f6;
+  --chart-4: var(--brand-green);
+  --chart-5: #2a54c0;
+  --sidebar: #0e131c;
+  --sidebar-foreground: var(--brand-paper);
+  --sidebar-primary: var(--brand-blue-bright);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: color-mix(in oklab, var(--brand-blue-bright) 20%, var(--brand-ink));
+  --sidebar-accent-foreground: #dbe5fb;
+  --sidebar-border: oklch(1 0 0 / 11%);
+  --sidebar-ring: color-mix(in oklab, var(--brand-blue-bright) 70%, black);
 }
 
 @theme inline {
+  --font-display: "Josefin Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-tagline: "Crimson Pro", ui-serif, Georgia, serif;
+  --color-success: var(--success);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-green: var(--brand-green);
+  --color-brand-green-light: var(--brand-green-light);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-paper: var(--brand-paper);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -121,9 +145,65 @@
 }
 
 .svlt-grid-resizer::after {
-    border-color: darkgray !important;
+    border-color: color-mix(in oklab, var(--brand-blue) 55%, white) !important;
 }
 
 .dark .svlt-grid-resizer::after {
-    border-color: lightgray !important;
+    border-color: var(--brand-blue-bright) !important;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand-blue) 25%, transparent);
+}
+
+/* list cards (data apps, dashboards, data sources): a blue tile edge that turns green on hover */
+a.card [data-slot="card"] {
+  border-top: 3px solid var(--primary);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+a.card:hover [data-slot="card"] {
+  border-top-color: var(--brand-green);
+  box-shadow: 0 10px 28px color-mix(in oklab, var(--brand-blue) 14%, transparent);
+  transform: translateY(-2px);
+}
+
+/* ---- brand utilities -------------------------------------------------------------------- */
+
+/* thin geometric wordmark, like the logo lettering */
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+/* green serif tagline ("BI-as-Code") */
+.brand-tagline {
+  font-family: var(--font-tagline);
+  color: var(--brand-green);
+  letter-spacing: 0.02em;
+}
+
+/* headings use the display face */
+h1, h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+/* the zellij tile lattice: squares and diamonds in the brand colours, very subtle */
+.brand-lattice {
+  --lat: 56px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%231642a9'%3E%3Crect x='6' y='6' width='10' height='10' fill-opacity='.10'/%3E%3Crect x='40' y='6' width='10' height='10' fill-opacity='.10'/%3E%3Crect x='6' y='40' width='10' height='10' fill-opacity='.10'/%3E%3Crect x='40' y='40' width='10' height='10' fill-opacity='.10'/%3E%3Crect x='23' y='23' width='10' height='10' transform='rotate(45 28 28)' fill='%2334a851' fill-opacity='.22'/%3E%3Crect x='23' y='-5' width='10' height='10' transform='rotate(45 28 0)' fill-opacity='.07'/%3E%3Crect x='23' y='51' width='10' height='10' transform='rotate(45 28 56)' fill-opacity='.07'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: var(--lat) var(--lat);
+}
+.dark .brand-lattice {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%234f83f0'%3E%3Crect x='6' y='6' width='10' height='10' fill-opacity='.14'/%3E%3Crect x='40' y='6' width='10' height='10' fill-opacity='.14'/%3E%3Crect x='6' y='40' width='10' height='10' fill-opacity='.14'/%3E%3Crect x='40' y='40' width='10' height='10' fill-opacity='.14'/%3E%3Crect x='23' y='23' width='10' height='10' transform='rotate(45 28 28)' fill='%235eba45' fill-opacity='.26'/%3E%3Crect x='23' y='-5' width='10' height='10' transform='rotate(45 28 0)' fill-opacity='.09'/%3E%3Crect x='23' y='51' width='10' height='10' transform='rotate(45 28 56)' fill-opacity='.09'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* soft brand glow behind hero areas */
+.brand-glow {
+  background:
+    radial-gradient(60% 80% at 15% 0%, color-mix(in oklab, var(--brand-blue) 16%, transparent), transparent 70%),
+    radial-gradient(50% 70% at 90% 20%, color-mix(in oklab, var(--brand-green) 12%, transparent), transparent 70%);
 }

@@ -1,5 +1,4 @@
 <script>
-	import { onMount } from "svelte";
 	import { page } from "$app/state";
 	import { base } from "$app/paths";
 	import * as Card from "$lib/components/ui/card/index.js";
@@ -14,12 +13,20 @@
 		getDataAppByName,
 		getDashboardsForDataApp,
 		dashboardsIndex,
+		dataAppsIndex,
 		updateDashboardsInDataApp,
 	} from "$lib/zelij_utils/stores";
 
-	const dataAppName = page.params.data_app_name;
-	let dataApp = $state({});
-	let dashboards = $state([]);
+	const dataAppName = $derived(page.params.data_app_name);
+	// derived from the stores (no effect that writes the state it reads: that loops forever)
+	let dataApp = $derived.by(() => {
+		$dataAppsIndex;
+		return getDataAppByName(dataAppName);
+	});
+	let dashboards = $derived.by(() => {
+		$dashboardsIndex;
+		return getDashboardsForDataApp(dataApp?.dashboards) || [];
+	});
 	let selectedDashboards = $state([]);
 	let openExportConfigDrawer = $state(false);
 	let openDashboardSelectDialog = $state(false);
@@ -35,14 +42,8 @@
 		dashboards: dashboards.map(({ definition_source, ...rest }) => rest),
 	});
 
-	onMount(() => {
-		dataApp = getDataAppByName(dataAppName);
-		dashboards = getDashboardsForDataApp(dataApp?.dashboards) || [];
-	});
-
 	function saveDataApp() {
 		updateDashboardsInDataApp(dataAppName, selectedDashboards);
-		dashboards = getDashboardsForDataApp(selectedDashboards);
 		openDashboardSelectDialog = false;
 	}
 </script>

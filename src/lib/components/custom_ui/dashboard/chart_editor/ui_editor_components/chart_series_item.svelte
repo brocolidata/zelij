@@ -80,6 +80,14 @@
         </div>
     {/if}
 
+    <div class="flex w-full flex-col space-y-1 pt-1">
+        <Input
+            placeholder="Legend label (optional, default: readable metric name)"
+            aria-label="Series label"
+            bind:value={series.label}
+        />
+    </div>
+
     <Button
         variant="ghost"
         size="icon"

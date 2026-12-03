@@ -20,7 +20,8 @@
     } from "$lib/zelij_utils/charts_utils";
     import { Separator } from "$lib/components/ui/separator/index.js";
     import { Label } from "$lib/components/ui/label/index.js";
-    import { dataLoaded, getDatasetColumns, dataSourcesIndex } from '$lib/zelij_utils/stores';
+    import { getDatasetColumns, dataSourcesIndex } from '$lib/zelij_utils/stores';
+    import { ensureSource } from '$lib/zelij_utils/data_loading';
     
     let { configuration = $bindable(), onSave } = $props(); 
 
@@ -28,7 +29,9 @@
     const dataSourceOptions = getDataSourceOptions($dataSourcesIndex);
     let chartProperties = $state(configuration?.properties || {});
     let dataSource = $state(configuration?.dataset || "");
-    let datasetColumns = $derived(getDatasetColumns(dataSource));
+    // reads the store so the column list refreshes once the data source has been loaded
+    let datasetColumns = $derived.by(() => { $dataSourcesIndex; return getDatasetColumns(dataSource) ?? []; });
+    let sourceError = $state(null);
     let dimensionConfiguration = $state(configuration?.dimensions || {});
     let metricConfiguration = $state(configuration?.metrics || {main: {column: "", aggregation: ""}, secondary: []});
     let orderByConfiguration = $state(configuration?.order_by || {column: "", type: ""});
@@ -99,6 +102,14 @@
         }
     })
 
+    // Load the selected data source (lazy) so its columns are available
+    $effect(() => {
+        sourceError = null;
+        if (dataSource) {
+            ensureSource(dataSource).catch((e) => (sourceError = e?.message ?? String(e)));
+        }
+    });
+
     // Function to refetch column options when dataSource changes
     async function updateColumns() {
         if (dataSource) {
@@ -112,6 +123,7 @@
     $effect(async () => {
         if (!!queryInputsValid) {
             try {
+                await ensureSource(dataSource);
                 const { columns } = await runChartQuery(chartQuery);
                 chartDataColumns = columns;
             } catch (error) {
@@ -119,7 +131,7 @@
                 chartDataColumns = [];
             }
         } else {
-            console.log('DEBUG EFFECT: Chart query is invalid or not ready. Clearing data.');
+            
             chartDataColumns = [];
         }
     });
@@ -197,7 +209,13 @@
     <div class="py-2">
         <Separator />
     </div>
-    {#if dataSource}
+    {#if sourceError}
+        <Alert.Root variant="destructive">
+            <CircleAlert class="size-4" />
+            <Alert.Title>Data source unavailable</Alert.Title>
+            <Alert.Description>{sourceError}</Alert.Description>
+        </Alert.Root>
+    {:else if dataSource}
         <ChartDimensions
             columnOptions={datasetColumns}
             bind:dimensionConfiguration
@@ -238,7 +256,7 @@
                 class="flex items-center mt-4"
             >
                 {#if saveSuccess}
-                    <Check class="mr-2 size-4 text-green-600 transition-opacity duration-300" />
+                    <Check class="mr-2 size-4 text-success transition-opacity duration-300" />
                     Save chart
                 {:else}
                     <Save class="mr-2 size-4" />
