@@ -34,7 +34,7 @@
     <div class="space-y-2">
         <label
             for="query"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-100"
+            class="block text-sm font-medium text-foreground"
             >SQL Query</label
         >
         <div class="h-[220px] overflow-auto">
@@ -46,7 +46,7 @@
     <div class="space-y-2">
         <label
             for="chart_options"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-100"
+            class="block text-sm font-medium text-foreground"
             >Chart Options</label
         >
         <div class="h-[220px] overflow-auto">    

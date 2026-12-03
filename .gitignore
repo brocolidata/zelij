@@ -26,3 +26,6 @@ vite.config.ts.timestamp-*
 # Zelij
 static/config/*.json
 static/data/*.parquet
+# Playwright
+test-results/
+playwright-report/

@@ -4,6 +4,7 @@
 import fs from 'fs-extra';
 import path from 'path';
 import * as yaml from 'yaml';
+import { mergeConfigs, validateConfig } from './scripts/config_lib.js';
 
 // Define the environment variable name for the config folder
 const CONFIG_FOLDER_ENV_VAR = 'ZELIJ_CONFIG_FOLDER';
@@ -21,9 +22,6 @@ const dataFolderPath = process.env[DATA_FOLDER_ENV_VAR]
   ? path.resolve(process.cwd(), process.env[DATA_FOLDER_ENV_VAR])
   : path.join(process.cwd(), 'zelij_data');
 const staticDataFolderPath = path.join(process.cwd(), 'static/data');
-
-// Define the high-level keys that should be merged as arrays
-const mergeableKeys = ['dashboards', 'data_sources', 'data_apps']; 
 
 // Function to read and parse YAML files recursively
 async function readYAMLFiles(folderPath) {
@@ -44,31 +42,6 @@ async function readYAMLFiles(folderPath) {
   }
 
   return allParsedConfigs;
-}
-
-// Function to merge the YAML objects, with special handling for specific keys
-function mergeConfigs(configs) {
-  const merged = {};
-
-  configs.forEach(config => {
-    Object.keys(config).forEach(key => {
-      if (mergeableKeys.includes(key)) {
-        // If the key is one of the mergeable ones, merge the arrays
-        if (!merged[key]) {
-          merged[key] = [];
-        }
-        merged[key] = [...merged[key], ...config[key]];
-      } else if (merged[key] && typeof merged[key] === 'object' && typeof config[key] === 'object') {
-        // If both are objects, merge them recursively
-        merged[key] = { ...merged[key], ...config[key] };
-      } else if (!merged[key]) {
-        // Otherwise, directly set the value
-        merged[key] = config[key];
-      }
-    });
-  });
-
-  return merged;
 }
 
 // Function to write the merged config to a JSON file
@@ -108,6 +81,12 @@ async function processZelij() {
     const configs = await readYAMLFiles(configFolderPath);
     console.log('Starting YAML configuration merge...');
     const mergedConfig = mergeConfigs(configs);
+    const { errors, warnings } = validateConfig(mergedConfig, { dataFolder: dataFolderPath });
+    warnings.forEach((w) => console.warn('⚠️  ' + w));
+    if (errors.length) {
+      errors.forEach((e) => console.error('❌ ' + e));
+      throw new Error(`Invalid configuration (${errors.length} error(s))`);
+    }
     console.log('Writing to zelij_configuration.json...');
     await writeMergedConfig(mergedConfig);
 
@@ -118,6 +97,7 @@ async function processZelij() {
     console.log('Zelij processing complete. 🎉');
   } catch (error) {
     console.error('Error during Zelij processing: 💔', error);
+    process.exitCode = 1;
   }
 }
 

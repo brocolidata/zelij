@@ -19,6 +19,11 @@
 	import DataAppCreation from "$lib/components/custom_ui/pages/data_app_creation.svelte";
 	import UploadDataSource from "./upload_data_source.svelte";
 	import AppLogo from "./app_logo.svelte";
+	import ModeSwitch from "./mode_switch.svelte";
+	import { page } from "$app/state";
+	import { getDashboardMode } from "$lib/zelij_utils/dashboard_mode.js";
+
+	let modeInfo = $derived(getDashboardMode(page.route.id, page.params, base));
 	let logoIsHoveredOn = $state(false);
 	let dataAppDialogIsOpen = $state(false);
 	let uploadDataSourceDialogIsOpen = $state(false);
@@ -26,9 +31,12 @@
 
 <header
 	class="border-border/40 bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 w-full border-b backdrop-blur"
+	class:header-build={modeInfo?.mode === "build"}
+	class:header-analyze={modeInfo?.mode === "analyze"}
+	data-mode={modeInfo?.mode}
 >
 	<div
-		class="container flex h-14 max-w-screen-2xl items-center justify-between"
+		class="flex h-14 w-full items-center justify-between"
 	>
 		<!-- Left-aligned elements -->
 		<div class="mr-4 md:flex pl-4">
@@ -42,8 +50,7 @@
 			>
 				<!-- <img src="/zelij_logo.svg" alt="App Logo" style="width: 38px; height: 38px;" /> -->
 				<AppLogo isHoveredOn={logoIsHoveredOn} />
-				<span class=" font-bold xl:inline-block dark:text-white">
-					<!-- {siteConfig.name} -->
+				<span class="brand-wordmark hidden text-xl sm:inline-block">
 					Zelij
 				</span>
 			</a>
@@ -57,17 +64,22 @@
 			</nav>
 		</div>
 
+		{#if modeInfo}
+			<ModeSwitch info={modeInfo} />
+		{/if}
+
 		<!-- Right-aligned ModeWatcher -->
 		<div class="pr-4">
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger
+					aria-label="Add"
 					class="{buttonVariants({
 						variant: 'ghost',
 						// size: 'icon',
-					})} bg-green-400 dark:bg-green-600 justify-center"
+					})} bg-brand-green text-black font-semibold hover:bg-brand-green-light justify-center"
 				>
 					<Plus />
-					Add
+					<span class="hidden sm:inline">Add</span>
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content class="w-42">
 					<DropdownMenu.Group>
@@ -138,3 +150,17 @@
 		</div>
 	</div>
 </header>
+
+<style>
+	/* a thin accent tells you which mode you're in */
+	header {
+		box-shadow: inset 0 -2px 0 0 transparent;
+		transition: box-shadow 0.3s ease;
+	}
+	.header-build {
+		box-shadow: inset 0 -2px 0 0 var(--primary);
+	}
+	.header-analyze {
+		box-shadow: inset 0 -2px 0 0 var(--brand-green);
+	}
+</style>

@@ -1,19 +1,19 @@
 <script>
     import { page } from "$app/state";
     import EditDashboard from "$custom_ui/pages/edit_dashboard.svelte";
-    import { createDashboard, addDashboardToDataApp } from "$lib/zelij_utils/stores";
+    import { saveDashboard as storeDashboard, addDashboardToDataApp } from "$lib/zelij_utils/stores";
 
-    let dataAppName = page.params.data_app_name;
-    let dashboardName = $state("");
+    let dataAppName = $derived(page.params.data_app_name);
 
     function saveDashboard(dashboardState) {
-        dashboardName = dashboardState.name;
-        createDashboard(dashboardState);
-        addDashboardToDataApp(dataAppName, dashboardName);
+        storeDashboard(dashboardState);
+        addDashboardToDataApp(dataAppName, dashboardState.name);
     }
 </script>
 
-<EditDashboard 
-    {dataAppName}
-    onSave={(dashboardState) => {saveDashboard(dashboardState)}}
-/>
+{#key dataAppName}
+    <EditDashboard
+        {dataAppName}
+        onSave={(dashboardState) => saveDashboard(dashboardState)}
+    />
+{/key}

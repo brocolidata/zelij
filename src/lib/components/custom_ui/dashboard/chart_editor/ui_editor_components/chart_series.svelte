@@ -58,7 +58,7 @@
     <div class="flex items-center justify-between space-x-4">
 		<div class="mt-4 mb-2 flex items-center gap-2">
 			<ChartNoAxesCombined size={16} />
-			<h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Chart Series</h2>
+			<h2 class="text-lg font-semibold text-foreground">Chart Series</h2>
 		</div>
         <Collapsible.Trigger
           class={buttonVariants({ variant: "ghost", size: "sm", class: "w-9 p-0" })}

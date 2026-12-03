@@ -13,15 +13,19 @@
         SquarePlus,
     } from "@lucide/svelte";
     import ExportConfigDrawer from "$custom_ui/export_config_drawer.svelte";
-    import { getExportableDashboardState } from "$lib/zelij_utils/grid_utils";
+    import { getExportableDashboardState, isDashboardNameTaken } from "$lib/zelij_utils/grid_utils";
     import { dashboardNameExists } from "$lib/zelij_utils/stores";
+    import { PALETTES } from "$lib/zelij_utils/charts_utils";
 
     let {
         editMode = $bindable(),
         isSaving = $bindable(),
         dashboardLabel = $bindable(),
         dashboardDescription = $bindable(),
+        dashboardTheme = $bindable("default"),
         dashboardState,
+        originalName = undefined,
+        isDirty = false,
         addTile,
         COLS,
         onEditModeToggle,
@@ -34,7 +38,9 @@
     );
     let saveSuccess = $state(false);
     let openExportConfigDrawer = $state(false);
-    let dashboardNameAlreadyExists = $derived(dashboardNameExists(dashboardState.name));
+    let dashboardNameAlreadyExists = $derived(
+        isDashboardNameTaken(dashboardState.name, originalName, dashboardNameExists),
+    );
     $effect( () => {
         if (dashboardLabel === "" || dashboardNameAlreadyExists === true) {
             disableSave = true;
@@ -64,7 +70,7 @@
 </script>
 
 <div
-    class="dashboard-bar bg-gray-200 dark:bg-gray-700 py-2 px-4 flex flex-wrap space-x-4"
+    class="dashboard-bar bg-muted py-2 px-4 flex flex-wrap space-x-4"
 >
     <Popover.Root>
         <Popover.Trigger class={buttonVariants({ variant: "secondary" })}>
@@ -72,12 +78,12 @@
             Dashboard settings
         </Popover.Trigger>
         <Popover.Content
-            class="w-80 mt-2 p-4 bg-white dark:bg-gray-800 border rounded-md shadow-md"
+            class="w-80 mt-2 p-4 bg-popover border rounded-md shadow-md"
         >
             <div class="grid gap-4">
                 <div class="space-y-2">
                     <p
-                        class="text-muted-foreground text-sm text-gray-500 dark:text-gray-400"
+                        class="text-muted-foreground text-sm text-muted-foreground"
                     >
                         Dashboard settings
                     </p>
@@ -86,13 +92,13 @@
                     <div class="grid grid-cols-3 items-center gap-x-4 gap-y-1.5">
                         <Label
                             for="dashboard_label"
-                            class="text-right text-sm font-medium text-gray-700 dark:text-gray-100"
+                            class="text-right text-sm font-medium text-foreground"
                             >Label</Label
                         >
                         <Input
                             id="dashboard_label"
                             bind:value={dashboardLabel}
-                            class="col-span-2 h-8 rounded-md border shadow-sm focus-within:ring-1 focus-within:ring-primary-500 focus-within:border-primary-500 text-sm text-gray-900 dark:text-gray-100"
+                            class="col-span-2 h-8 rounded-md border shadow-sm focus-within:ring-1 focus-within:ring-ring focus-within:border-ring text-sm text-foreground"
                         />
                         {#if dashboardNameAlreadyExists === true}
                             <p 
@@ -104,14 +110,30 @@
                     </div>
                     <div class="grid grid-cols-3 items-center gap-4">
                         <Label
+                            for="dashboard_theme"
+                            class="text-right text-sm font-medium text-foreground"
+                            >Colours</Label
+                        >
+                        <select
+                            id="dashboard_theme"
+                            bind:value={dashboardTheme}
+                            class="col-span-2 h-8 rounded-md border bg-transparent px-2 text-sm"
+                        >
+                            {#each PALETTES as p (p.value)}
+                                <option value={p.value}>{p.label}</option>
+                            {/each}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 items-center gap-4">
+                        <Label
                             for="dashboard_description"
-                            class="text-right text-sm font-medium text-gray-700 dark:text-gray-100"
+                            class="text-right text-sm font-medium text-foreground"
                             >Description</Label
                         >
                         <Input
                             id="dashboard_description"
                             bind:value={dashboardDescription}
-                            class="col-span-2 h-8 rounded-md border shadow-sm focus-within:ring-1 focus-within:ring-primary-500 focus-within:border-primary-500 text-sm text-gray-900 dark:text-gray-100"
+                            class="col-span-2 h-8 rounded-md border shadow-sm focus-within:ring-1 focus-within:ring-ring focus-within:border-ring text-sm text-foreground"
                         />
                     </div>
                 </div>
@@ -134,7 +156,7 @@
     >
         {#if saveSuccess}
             <Check
-                class="mr-2 size-4 text-green-600 transition-opacity duration-300"
+                class="mr-2 size-4 text-success transition-opacity duration-300"
             />
             Save Dashboard
         {:else}
@@ -150,17 +172,24 @@
         <FileSymlink class="mr-2 size-4" />
         Export
     </Button>
+    <span
+        class="self-center text-sm {isDirty ? 'font-medium text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}"
+        data-testid="save-state"
+        role="status"
+    >
+        {isDirty ? "● Unsaved changes" : "All changes saved"}
+    </span>
     <ExportConfigDrawer
         {dashboardExport}
         bind:isOpen={openExportConfigDrawer}
     />
     <div class="flex items-center space-x-2">
-        <span class="text-sm text-gray-700 dark:text-gray-300">View</span>
+        <span class="text-sm text-foreground">View</span>
         <Switch
             id="edit-mode"
             bind:checked={editMode}
             onCheckedChange={dispatchEditModeToggle}
         />
-        <span class="text-sm text-gray-700 dark:text-gray-300">Edit</span>
+        <span class="text-sm text-foreground">Edit</span>
     </div>
 </div>

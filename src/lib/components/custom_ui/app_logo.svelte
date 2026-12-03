@@ -18,7 +18,7 @@
         y="21.2136"
         width="102.426"
         height="102.426"
-        fill="white"
+        style="fill: var(--background)"
         class="svg-elem-1"
     ></rect>
     <rect
